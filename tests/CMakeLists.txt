@@ -1,5 +1,3 @@
-enable_testing()
-
 add_executable(test_ffmpeg_wrapper
     test_ffmpeg_wrapper.cpp
     ../src/ffmpeg/FFmpegConversion.cpp
