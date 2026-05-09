@@ -1,7 +1,14 @@
 enable_testing()
 
+set(CMAKE_AUTOMOC ON)
+
 add_executable(test_ffmpeg_wrapper
     test_ffmpeg_wrapper.cpp
+    ../src/ffmpeg/FFmpegConversion.cpp
+    ../src/ffmpeg/Demuxer.cpp
+    ../src/ffmpeg/Decoder.cpp
+    ../src/ffmpeg/Encoder.cpp
+    ../src/ffmpeg/FilterGraph.cpp
 )
 
 target_include_directories(test_ffmpeg_wrapper PRIVATE

@@ -47,7 +47,7 @@ void ProgressPanel::setupUI()
     auto *btnLayout = new QHBoxLayout();
     btnLayout->setSpacing(8);
 
-    auto btnStyle =
+    QString btnStyle =
         "QPushButton { border: none; border-radius: 4px; padding: 8px 20px; font-size: 12px; }"
         "QPushButton:disabled { background: #3e4451; color: #5c6370; }";
 

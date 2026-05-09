@@ -1,4 +1,5 @@
-# TODO: Uncomment as source files are created in subsequent tasks.
+set(CMAKE_AUTOMOC ON)
+
 set(SOURCES
     main.cpp
     ui/MainWindow.cpp

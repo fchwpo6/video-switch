@@ -1,10 +1,12 @@
 #ifndef DEMUXER_H
 #define DEMUXER_H
 
+#include <stdint.h>
+
 struct AVFormatContext;
 struct AVPacket;
 
-typedef struct {
+typedef struct DemuxerInfo {
     int video_stream_idx;
     int audio_stream_idx;
     int64_t duration;       /* microseconds */

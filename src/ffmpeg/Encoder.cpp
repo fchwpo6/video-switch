@@ -48,6 +48,14 @@ static AVCodecContext* make_encoder(int codec_id, char *errbuf, int errbuf_size)
     return ctx;
 }
 
+static AVRational make_rational(int num, int den)
+{
+    AVRational r;
+    r.num = num;
+    r.den = den;
+    return r;
+}
+
 Encoder* encoder_open(AVFormatContext *ofmt_ctx, AVStream **out_vstream, AVStream **out_astream,
                       const DemuxerInfo *src_info,
                       const FFRenderConfig *cfg,
@@ -68,10 +76,10 @@ Encoder* encoder_open(AVFormatContext *ofmt_ctx, AVStream **out_vstream, AVStrea
         if (!e->v_enc) { delete e; return nullptr; }
         e->v_enc->width = cfg->width > 0 ? cfg->width : src_info->width;
         e->v_enc->height = cfg->height > 0 ? cfg->height : src_info->height;
-        e->v_enc->time_base = (AVRational){1, 90000};
+        e->v_enc->time_base = make_rational(1, 90000);
         e->v_enc->framerate = cfg->fps_num > 0
-            ? (AVRational){cfg->fps_num, cfg->fps_den}
-            : (AVRational){src_info->fps_num, src_info->fps_den};
+            ? make_rational(cfg->fps_num, cfg->fps_den)
+            : make_rational(src_info->fps_num, src_info->fps_den);
         e->v_enc->pix_fmt = AV_PIX_FMT_YUV420P;
         if (cfg->video_bitrate > 0) e->v_enc->bit_rate = cfg->video_bitrate;
         if (ofmt_ctx->oformat->flags & AVFMT_GLOBALHEADER)
