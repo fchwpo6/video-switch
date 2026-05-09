@@ -51,6 +51,7 @@ private slots:
 private:
     void processNextTask();
     ConversionTask* findTask(int taskId);
+    void setupWorker();
 
     mutable QReadWriteLock m_lock;
     QList<ConversionTask> m_tasks;

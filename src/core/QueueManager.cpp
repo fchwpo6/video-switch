@@ -4,6 +4,17 @@
 QueueManager::QueueManager(QObject *parent)
     : QObject(parent)
 {
+    // Worker will be created in processNextTask()
+}
+
+QueueManager::~QueueManager()
+{
+    cancel();
+    delete m_worker;
+}
+
+void QueueManager::setupWorker()
+{
     m_worker = new ConversionWorker(this);
     connect(m_worker, &ConversionWorker::progressChanged,
             this, &QueueManager::onWorkerProgress);
@@ -11,11 +22,6 @@ QueueManager::QueueManager(QObject *parent)
             this, &QueueManager::onWorkerError);
     connect(m_worker, &ConversionWorker::finished,
             this, &QueueManager::onWorkerFinished);
-}
-
-QueueManager::~QueueManager()
-{
-    cancel();
 }
 
 int QueueManager::addTask(const QString &inputPath, const QString &outputPath,
@@ -76,7 +82,7 @@ void QueueManager::start()
 
 void QueueManager::pause()
 {
-    m_worker->requestPause();
+    if (m_worker) m_worker->requestPause();
     {
         QWriteLocker lock(&m_lock);
         m_state = QueueState::Paused;
@@ -89,7 +95,7 @@ void QueueManager::pause()
 
 void QueueManager::resume()
 {
-    m_worker->requestResume();
+    if (m_worker) m_worker->requestResume();
     {
         QWriteLocker lock(&m_lock);
         m_state = QueueState::Running;
@@ -102,7 +108,7 @@ void QueueManager::resume()
 
 void QueueManager::cancel()
 {
-    m_worker->requestStop();
+    if (m_worker) m_worker->requestStop();
     {
         QWriteLocker lock(&m_lock);
         m_state = QueueState::Idle;
@@ -169,6 +175,9 @@ void QueueManager::onWorkerFinished(bool success)
 
 void QueueManager::processNextTask()
 {
+    // Create a fresh worker (QThread can only be started once)
+    setupWorker();
+
     ConversionTask task;
     {
         QReadLocker lock(&m_lock);
